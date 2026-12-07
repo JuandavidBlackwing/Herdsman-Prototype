@@ -1,0 +1,31 @@
+<!--
+  Runs the Core tests without Unity: compiles Assets/Herdsman/Core and its tests with the .NET SDK.
+  C# 9 matches Unity 6, so code that builds here builds in Unity. Nothing here references UnityEngine,
+  so a test or Core file that uses it fails to compile: that keeps Core plain C#.
+  Run from the repository root: ./run-tests.sh
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>Herdsman.Core.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Assets/Herdsman/Core/**/*.cs" />
+    <Compile Include="../Assets/Herdsman/Tests/Core/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+
+</Project>

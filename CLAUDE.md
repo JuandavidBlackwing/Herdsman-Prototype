@@ -24,6 +24,31 @@ gathers cattle and brings them to a pen for points before time runs out.
 - Target: desktop and mobile. Pointer input must work for both mouse clicks and touch.
 - Art: pixel art, see [docs/art-style.md](docs/art-style.md) before making or importing any visual.
 
+## Layout
+
+| Path | What | Rules |
+|---|---|---|
+| `Assets/Herdsman/Core` | `Herdsman.Core` assembly: all game state and rules | Plain C#. `noEngineReferences`: no `UnityEngine` |
+| `Assets/Herdsman/Tests/Core` | `Herdsman.Core.Tests`: NUnit tests of Core | Plain NUnit only, so they run in Unity and in .NET |
+| `DotNet/` | .NET test project that compiles Core and its tests outside Unity | C# 9, like Unity 6 |
+
+## Running the tests
+
+From the repository root, without Unity (needs the .NET 8 SDK):
+
+```bash
+./run-tests.sh
+```
+
+Extra arguments go to `dotnet test`, e.g. `./run-tests.sh --filter GameConfigTests`. The same tests run in
+Unity's Test Runner (Edit Mode), or from Unity's command line:
+
+```bash
+Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults/editmode.xml
+```
+
+Every change to Core comes with tests, and `./run-tests.sh` must pass before a commit.
+
 ## Game rules
 
 The source of truth for gameplay. Each rule has an id so code, tests and commits can refer to it.
@@ -53,17 +78,23 @@ Tunable values are in capitals and must come from one config asset, never hard-c
 
 ## Decisions
 
-Recorded architecture and design decisions. Empty until Juan makes them.
+Recorded architecture and design decisions, made by Juan.
 
 | # | Decision | Date |
 |---|---|---|
+| D1 | The whole game runs on plain C# state and logic. MonoBehaviours are thin views or adapters: they read state, forward input and draw, with no rules of their own. | 2026-12-07 |
+| D2 | No singletons, no static mutable state, no service locators. | 2026-12-07 |
+| D3 | Dependency injection with **VContainer**. Dependencies are visible in code: constructor injection for plain C# classes, `[Inject]` methods only on MonoBehaviours, which can't have constructors. Core classes never reference the container. | 2026-12-07 |
+| D4 | One composition root, a VContainer `LifetimeScope`, wires the game. Nothing else creates services. | 2026-12-07 |
+| D5 | Tests run from the command line. Core and its tests are plain C#, so they also run with `dotnet test`, no Unity needed. | 2026-12-07 |
 
 ### Open questions
 
 Not decided yet. Don't build on any of these without asking.
 
-- Architecture: how gameplay systems are coordinated, and how UI learns about state changes.
-- Folder layout, assembly definitions and test strategy (Edit Mode, Play Mode, plain C#).
+- Architecture: how gameplay systems are coordinated each tick, and how views learn about state changes.
+- Math types in Core (`System.Numerics.Vector2` works in both Unity and .NET, or a small own type).
+- When VContainer is installed: with the first Unity-side step (the composition root), not before.
 - Spawning: how many animals, all at once or over time, minimum spacing between them.
 - Idle behaviour: animals stand still or wander a little.
 - Following: how followers arrange themselves behind the hero (trail, loose cluster) without stacking.
