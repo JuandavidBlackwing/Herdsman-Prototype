@@ -47,7 +47,8 @@ Unity's Test Runner (Edit Mode), or from Unity's command line:
 Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults/editmode.xml
 ```
 
-Every change to Core comes with tests, and `./run-tests.sh` must pass before a commit.
+Every change to Core comes with tests, and `./run-tests.sh` must pass before a commit. The one exception is a
+tests-first step Juan asked for: its tests may fail against stubs, and the commit message says so.
 
 ## Game rules
 
@@ -84,17 +85,18 @@ Recorded architecture and design decisions, made by Juan.
 |---|---|---|
 | D1 | The whole game runs on plain C# state and logic. MonoBehaviours are thin views or adapters: they read state, forward input and draw, with no rules of their own. | 2026-12-07 |
 | D2 | No singletons, no static mutable state, no service locators. | 2026-12-07 |
-| D3 | Dependency injection with **VContainer**. Dependencies are visible in code: constructor injection for plain C# classes, `[Inject]` methods only on MonoBehaviours, which can't have constructors. Core classes never reference the container. | 2026-12-07 |
-| D4 | One composition root, a VContainer `LifetimeScope`, wires the game. Nothing else creates services. | 2026-12-07 |
+| D3 | Dependency injection through **our own small container**, modelled on VContainer but much smaller. No third-party DI package. Dependencies are visible in code: constructor injection for plain C# classes, an explicit inject method only on MonoBehaviours, which can't have constructors. Core classes never reference the container. | 2026-12-07 |
+| D4 | One composition root, a `LifetimeScope`-style installer, wires the game. Nothing else creates services. | 2026-12-07 |
 | D5 | Tests run from the command line. Core and its tests are plain C#, so they also run with `dotnet test`, no Unity needed. | 2026-12-07 |
+| D6 | Core uses `System.Numerics.Vector2` for positions: it works in Unity and in .NET. Views convert to Unity types. | 2026-12-07 |
+| D7 | A plain `Level` class owns the game state and advances it with `Tick(deltaTime)`, running the gameplay steps in a fixed order. Input reaches it as commands (`MoveHeroTo`). | 2026-12-07 |
 
 ### Open questions
 
 Not decided yet. Don't build on any of these without asking.
 
-- Architecture: how gameplay systems are coordinated each tick, and how views learn about state changes.
-- Math types in Core (`System.Numerics.Vector2` works in both Unity and .NET, or a small own type).
-- When VContainer is installed: with the first Unity-side step (the composition root), not before.
+- How views learn about state changes (read state each frame, or one-way notifications from `Level`).
+- How the DI container is shaped: registration API, lifetimes, scopes.
 - Spawning: how many animals, all at once or over time, minimum spacing between them.
 - Idle behaviour: animals stand still or wander a little.
 - Following: how followers arrange themselves behind the hero (trail, loose cluster) without stacking.
