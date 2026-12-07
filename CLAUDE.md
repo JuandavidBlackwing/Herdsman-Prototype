@@ -11,6 +11,8 @@ gathers cattle and brings them to a pen for points before time runs out.
   trade-offs and wait; don't pick one and build on it.
 - **One step at a time.** Finish a step, verify it (compiles, tests pass), report, then stop.
 - **Record decisions.** When Juan decides something, add it to [Decisions](#decisions) in the same change.
+- **Branches.** Juan merges through pull requests. Start each piece of work on a new branch from the latest
+  `main`, and never push to a branch whose pull request is already merged: check with `git fetch` first.
 - **Commits.** Author every commit as `Juan David Galindo <115429957+JuandavidBlackwing@users.noreply.github.com>`.
   Never add `Co-Authored-By`, session links or any AI attribution to commits, PRs, code or comments.
   Use short imperative messages that describe the change.
