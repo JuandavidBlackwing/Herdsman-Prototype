@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 
 namespace Herdsman.Core
@@ -16,6 +15,7 @@ namespace Herdsman.Core
         }
 
         /// <summary>True when the point is inside the area or on its edge.</summary>
-        public bool Contains(Vector2 point) => throw new NotImplementedException();
+        public bool Contains(Vector2 point) =>
+            point.X >= Min.X && point.X <= Max.X && point.Y >= Min.Y && point.Y <= Max.Y;
     }
 }

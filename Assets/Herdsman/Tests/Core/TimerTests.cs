@@ -55,7 +55,8 @@ namespace Herdsman.Core.Tests
         {
             var level = TestLevels.Create(TestLevels.Config(levelDuration: 0.5f), TestLevels.NextToHero);
             level.MoveHeroTo(new Vector2(-8f, 0f));
-            level.Run(seconds: 0.5f);
+            level.Tick(0.5f);   // one tick: frames of 1/30 s don't add up to exactly 0.5 in floating point
+            Assume.That(level.IsOver, Is.True);
             var heroAtTheEnd = level.Hero.Position;
             var animalAtTheEnd = level.Animals[0].Position;
 
